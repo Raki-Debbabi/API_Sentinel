@@ -1,0 +1,24 @@
+/* Fades in after a short delay so very fast navigations don't flash a loader. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgba(244, 246, 251, 0.88);
+  backdrop-filter: blur(2px);
+  animation: fade-in 0.2s ease 0.15s both;
+}
+.loader { display: grid; justify-items: center; gap: 14px; }
+.ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 4px solid #d6ddf2;
+  border-top-color: var(--primary);
+  animation: spin 0.9s linear infinite;
+}
+.label { color: var(--muted); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.3px; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ring { animation-duration: 2.4s; } }

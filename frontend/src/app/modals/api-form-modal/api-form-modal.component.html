@@ -1,0 +1,59 @@
+<app-modal [title]="isEdit() ? 'Edit API' : 'Add API'" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="field">
+      <label for="af-name">Name</label>
+      <input id="af-name" type="text" formControlName="name" placeholder="e.g. Create order"
+             [class.invalid]="showError('name')" />
+      @if (showError('name')) {
+        <p class="field-error">
+          @if (form.controls.name.hasError('required')) { Name is required. }
+          @else { At most 100 characters. }
+        </p>
+      }
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="af-method">HTTP method</label>
+        <select id="af-method" formControlName="method">
+          @for (m of methods; track m) {
+            <option [value]="m">{{ m }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="af-path">Path</label>
+        <input id="af-path" type="text" formControlName="path" placeholder="/orders/:id"
+               [class.invalid]="showError('path')" />
+        @if (showError('path')) {
+          <p class="field-error">
+            @if (form.controls.path.hasError('required')) { Path is required. }
+            @else { Start with / and use no spaces. }
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="af-description">Description <span class="optional">(optional)</span></label>
+      <textarea id="af-description" formControlName="description" rows="3"
+                [class.invalid]="showError('description')"></textarea>
+      @if (showError('description')) {
+        <p class="field-error">At most 500 characters.</p>
+      }
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()" [disabled]="submitting()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner" aria-hidden="true"></span> }
+        {{ isEdit() ? 'Save changes' : 'Add API' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

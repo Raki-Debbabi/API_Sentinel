@@ -1,0 +1,12 @@
+<div class="backdrop" (mousedown)="onBackdropMouseDown($event)">
+  <div #dialog class="dialog" [class.lg]="size() === 'lg'" role="dialog" aria-modal="true"
+       [attr.aria-labelledby]="titleId" tabindex="-1">
+    <header class="dialog-header">
+      <h2 [id]="titleId">{{ title() }}</h2>
+      <button type="button" class="close" aria-label="Close" (click)="closed.emit()">×</button>
+    </header>
+    <div class="dialog-body">
+      <ng-content />
+    </div>
+  </div>
+</div>

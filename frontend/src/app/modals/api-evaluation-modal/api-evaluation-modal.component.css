@@ -1,0 +1,58 @@
+.api-id { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.intro { margin: 10px 0 16px; color: var(--muted); font-size: 0.9rem; }
+
+.risk-panel { padding: 16px 18px; margin-bottom: 8px; background: #f7f8fc; border: 1px solid var(--border); border-radius: 12px; }
+.risk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.risk-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; }
+.risk-value { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.risk-bar { height: 8px; margin-top: 10px; background: #e2e7f3; border-radius: 999px; overflow: hidden; }
+.risk-bar .fill { display: block; height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+.risk-bar .critical { background: #d6404f; }
+.risk-bar .medium { background: #e69a1c; }
+.risk-bar .low { background: #2fa35d; }
+.risk-empty, .risk-ok { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.risk-ok { margin-top: 10px; color: #1c7a3f; font-weight: 600; }
+.gaps { margin-top: 12px; font-size: 0.875rem; }
+.gaps-title { font-weight: 700; }
+.gaps ul { margin: 6px 0 0; padding-left: 18px; }
+.gaps li { margin: 2px 0; }
+.share { color: var(--muted); margin-left: 6px; }
+
+.measures { list-style: none; margin: 0 0 8px; padding: 0; }
+.measure { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.measure.na .measure-name span:first-child { color: var(--muted); text-decoration: line-through; }
+.measure-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.measure-name { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; font-weight: 600; }
+
+/* toggle switch */
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.track { position: relative; width: 42px; height: 24px; background: #cfd6e8; border-radius: 999px; transition: background 0.15s; }
+.track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.15s; }
+.switch input:checked + .track { background: #2fa35d; }
+.switch input:checked + .track::after { transform: translateX(18px); }
+.switch input:focus-visible + .track { outline: 3px solid rgba(47, 91, 234, 0.35); outline-offset: 2px; }
+.switch input:disabled + .track { opacity: 0.6; }
+.switch input:disabled ~ .switch-text { opacity: 0.7; }
+.switch-text { min-width: 58px; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.switch input:checked ~ .switch-text { color: #1c7a3f; }
+
+.importance { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 0.8125rem; color: var(--muted); }
+.importance label { font-weight: 600; min-width: 74px; }
+.importance input[type='range'] { flex: 1 1 180px; max-width: 320px; accent-color: var(--primary); }
+.imp-value { min-width: 110px; color: var(--text); font-weight: 600; }
+.rec { color: var(--muted); }
+
+.icon-btn { border: 0; background: transparent; color: var(--danger); font-size: 1.3rem; line-height: 1; padding: 2px 8px; border-radius: 6px; cursor: pointer; }
+.icon-btn:hover:not(:disabled) { background: var(--danger-bg); }
+.icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hint { margin: 6px 0 0; font-size: 0.8125rem; color: var(--muted); }
+.notes { width: 100%; margin-top: 10px; padding: 8px 10px; font: inherit; font-size: 0.875rem; color: var(--text); border: 1px solid var(--border); border-radius: 8px; outline: none; }
+.notes:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.18); }
+
+.add-title { margin: 20px 0 10px; font-size: 0.95rem; }
+.add-measure { display: grid; grid-template-columns: 1fr 130px auto auto; gap: 10px; align-items: end; padding: 14px; background: #f7f8fc; border-radius: 10px; }
+.add-measure .field { margin-bottom: 0; }
+.in-place { margin: 0 0 10px; align-items: center; }
+@media (max-width: 640px) { .add-measure { grid-template-columns: 1fr 1fr; } }

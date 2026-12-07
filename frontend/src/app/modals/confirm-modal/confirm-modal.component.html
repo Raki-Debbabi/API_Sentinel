@@ -1,0 +1,15 @@
+<app-modal [title]="title()" (closed)="cancelled.emit()">
+  <p class="message">{{ message() }}</p>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="modal-actions">
+    <button type="button" class="btn btn-ghost" (click)="cancelled.emit()" [disabled]="busy()">Cancel</button>
+    <button type="button" class="btn btn-danger" (click)="confirmed.emit()" [disabled]="busy()">
+      @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
+      {{ confirmLabel() }}
+    </button>
+  </div>
+</app-modal>

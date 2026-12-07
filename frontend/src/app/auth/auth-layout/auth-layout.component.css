@@ -1,0 +1,27 @@
+:host { display: block; min-height: 100vh; }
+.auth { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+.brand { display: none; color: #fff; padding: 56px; background: linear-gradient(160deg, #0e1530 0%, #1b2a66 100%); }
+.brand-inner { max-width: 440px; }
+.brand-logo { --logo-accent: #8fb0ff; margin-bottom: 40px; display: inline-block; }
+.brand h2 { font-size: 2rem; margin-bottom: 24px; }
+.brand ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; color: #c9d4f5; }
+.brand li { padding-left: 28px; position: relative; }
+.brand li::before { content: '✓'; position: absolute; left: 0; color: #8fb0ff; font-weight: 700; }
+.panel { display: grid; place-items: center; padding: 32px 20px; }
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: var(--shadow);
+}
+.mobile-logo { display: inline-block; margin-bottom: 20px; }
+h1 { font-size: 1.6rem; }
+.sub { margin: 6px 0 24px; color: var(--muted); }
+@media (min-width: 900px) {
+  .auth { grid-template-columns: 1.1fr 1fr; }
+  .brand { display: flex; align-items: center; }
+  .mobile-logo { display: none; }
+}

@@ -1,0 +1,118 @@
+<app-modal title="Assess API risk" size="lg" (closed)="closed.emit()">
+  <div class="api-id">
+    <strong>{{ api().name }}</strong>
+    <span [class]="'method method-' + api().method.toLowerCase()">{{ api().method }}</span>
+    <code class="path">{{ api().path }}</code>
+  </div>
+
+  <p class="intro">
+    Switch on the measures this API already has and set how important each one is for it.
+    The app works out the risk from that. Nothing is marked as pass or fail by hand.
+  </p>
+
+  <section class="risk-panel" aria-live="polite">
+    @if (preview().riskLevel === 'NOT_ASSESSED') {
+      <p class="risk-empty">Give at least one measure an importance above 0 to see the risk.</p>
+    } @else {
+      <div class="risk-top">
+        <div>
+          <div class="risk-label">Risk exposure</div>
+          <div class="risk-value">{{ preview().riskPercent | number:'1.0-1' }}%</div>
+        </div>
+        <app-risk-badge [level]="preview().riskLevel" />
+      </div>
+      <div class="risk-bar" aria-hidden="true">
+        <span [class]="'fill ' + preview().riskLevel.toLowerCase()" [style.width.%]="preview().riskPercent"></span>
+      </div>
+      @if (gaps().length > 0) {
+        <div class="gaps">
+          <span class="gaps-title">Biggest gaps</span>
+          <ul>
+            @for (g of gaps().slice(0, 3); track g.label) {
+              <li>{{ g.label }} <span class="share">{{ g.share | number:'1.0-0' }}% of the risk</span></li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="risk-ok">All applicable measures are in place.</p>
+      }
+    }
+  </section>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <ul class="measures">
+    @for (row of rows(); track row.id) {
+      <li class="measure" [class.na]="row.importance === 0">
+        <div class="measure-top">
+          <div class="measure-name">
+            <span>{{ row.label }}</span>
+            @if (row.isCustom) { <span class="badge badge-na">custom</span> }
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" role="switch" [checked]="row.implemented" [disabled]="row.key === 'https'"
+                   (change)="setImplemented(row.id, $event)" [attr.aria-label]="row.label + ' is in place'" />
+            <span class="track" aria-hidden="true"></span>
+            <span class="switch-text">{{ row.implemented ? 'In place' : 'Missing' }}</span>
+          </label>
+
+          @if (row.isCustom) {
+            <button type="button" class="icon-btn" (click)="removeCheck(row)"
+                    [disabled]="removingId() !== null" [attr.aria-label]="'Remove ' + row.label">×</button>
+          }
+        </div>
+
+        <div class="importance">
+          <label [attr.for]="'imp-' + row.id">Importance</label>
+          <input [id]="'imp-' + row.id" type="range" min="0" max="10" step="1"
+                 [value]="row.importance" (input)="setImportance(row.id, $event)" />
+          <span class="imp-value">{{ row.importance }} · {{ importanceLabel(row.importance) }}</span>
+          @if (row.recommended !== null) {
+            <span class="rec">suggested {{ row.recommended }}</span>
+          }
+        </div>
+
+        @if (row.key === 'https') {
+          <p class="hint">In place or not is taken from the project's HTTPS setting.</p>
+        }
+
+        <input class="notes" type="text" maxlength="500" placeholder="Notes (optional)"
+               [value]="row.notes" (input)="setNotes(row.id, $event)"
+               [attr.aria-label]="'Notes for ' + row.label" />
+      </li>
+    }
+  </ul>
+
+  <h3 class="add-title">Add your own measure</h3>
+  <form class="add-measure" [formGroup]="customForm" (ngSubmit)="addCheck()" novalidate>
+    <div class="field">
+      <label for="ev-label">Measure</label>
+      <input id="ev-label" type="text" formControlName="label" placeholder="e.g. Audit logging"
+             [class.invalid]="customInvalid('label')" />
+    </div>
+    <div class="field">
+      <label for="ev-importance">Importance (1-10)</label>
+      <input id="ev-importance" type="number" formControlName="importance" step="1"
+             [class.invalid]="customInvalid('importance')" />
+    </div>
+    <label class="checkbox-row in-place">
+      <input type="checkbox" formControlName="implemented" />
+      <span>In place</span>
+    </label>
+    <button type="submit" class="btn btn-ghost" [disabled]="adding()">Add</button>
+  </form>
+  @if (customInvalid('label') || customInvalid('importance')) {
+    <p class="field-error">Enter a name and a whole-number importance from 1 to 10.</p>
+  }
+
+  <div class="modal-actions">
+    <button type="button" class="btn btn-ghost" (click)="closed.emit()" [disabled]="saving()">Cancel</button>
+    <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving()">
+      @if (saving()) { <span class="spinner" aria-hidden="true"></span> }
+      Save assessment
+    </button>
+  </div>
+</app-modal>

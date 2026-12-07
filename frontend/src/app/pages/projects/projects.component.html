@@ -1,0 +1,65 @@
+<header class="page-header">
+  <div>
+    <h1>Projects</h1>
+    <p class="sub">Each project groups the APIs you want to assess.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">+ New project</button>
+</header>
+
+@if (loadError()) {
+  <div class="empty">
+    <h2>Could not load your projects</h2>
+    <p>Check that the server is running, then try again.</p>
+    <button type="button" class="btn btn-primary" (click)="retry()" [disabled]="retrying()">Try again</button>
+  </div>
+} @else if (projects().length === 0) {
+  <div class="empty">
+    <h2>No projects yet</h2>
+    <p>Create your first project, then add the APIs you want to evaluate.</p>
+    <button type="button" class="btn btn-primary" (click)="openCreate()">+ New project</button>
+  </div>
+} @else {
+  <div class="grid">
+    @for (p of projects(); track p._id) {
+      <article class="project-card">
+        <h2><a [routerLink]="['/projects', p._id]">{{ p.title }}</a></h2>
+        @if (p.description) {
+          <p class="desc">{{ p.description }}</p>
+        }
+        @if (p.baseUrl) {
+          <code class="path url">{{ p.baseUrl }}</code>
+        }
+
+        <div class="meta">
+          <span [class]="'badge ' + (p.usesHttps ? 'badge-low' : 'badge-critical')">{{ p.usesHttps ? 'HTTPS' : 'No HTTPS' }}</span>
+          <span class="count">{{ p.summary.apiCount }} {{ p.summary.apiCount === 1 ? 'API' : 'APIs' }}</span>
+          <span class="spacer"></span>
+          @if (p.summary.riskLevel !== 'NOT_ASSESSED') {
+            <strong>{{ p.summary.riskPercent | number:'1.0-1' }}% risk</strong>
+          }
+          <app-risk-badge [level]="p.summary.riskLevel" />
+        </div>
+
+        <div class="card-actions">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="openEdit(p)">Edit</button>
+          <button type="button" class="btn btn-ghost-danger btn-sm" (click)="askDelete(p)">Delete</button>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@if (formOpen()) {
+  <app-project-form-modal [project]="editing()" (saved)="onSaved($event)" (closed)="closeForm()" />
+}
+
+@if (deleting(); as p) {
+  <app-confirm-modal
+    title="Delete project"
+    [message]="'Delete ' + p.title + ' and its ' + p.summary.apiCount + ' API(s)? This cannot be undone.'"
+    confirmLabel="Delete project"
+    [busy]="deleteBusy()"
+    [error]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()" />
+}

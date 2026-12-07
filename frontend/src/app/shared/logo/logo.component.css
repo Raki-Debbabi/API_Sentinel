@@ -1,0 +1,2 @@
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.2px; }
+svg { color: var(--logo-accent, var(--primary)); }

@@ -1,0 +1,12 @@
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.stats { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+.stats strong { color: var(--text); }
+
+.api-name { font-weight: 600; }
+.score-cell { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+.bar { flex: 1; min-width: 56px; height: 6px; background: #e7ebf5; border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 999px; }
+.bar .critical { background: #d6404f; }
+.bar .medium { background: #e69a1c; }
+.bar .low { background: #2fa35d; }
+.na { color: var(--muted); }

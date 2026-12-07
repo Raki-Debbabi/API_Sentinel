@@ -1,0 +1,120 @@
+@if (project(); as p) {
+  <a routerLink="/projects" class="back-link">← All projects</a>
+
+  <header class="page-header">
+    <div>
+      <h1>{{ p.title }}</h1>
+      @if (p.description) {
+        <p class="sub">{{ p.description }}</p>
+      }
+      <div class="stats">
+        <span [class]="'badge ' + (p.usesHttps ? 'badge-low' : 'badge-critical')">{{ p.usesHttps ? 'HTTPS' : 'No HTTPS' }}</span>
+        @if (p.baseUrl) {
+          <code class="path">{{ p.baseUrl }}</code>
+        }
+        <span>{{ apis().length }} {{ apis().length === 1 ? 'API' : 'APIs' }}</span>
+        @if (summary().riskLevel !== 'NOT_ASSESSED') {
+          <span>Project risk <strong>{{ summary().riskPercent | number:'1.0-1' }}%</strong></span>
+        }
+        <app-risk-badge [level]="summary().riskLevel" />
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" (click)="projectFormOpen.set(true)">Edit project</button>
+      <button type="button" class="btn btn-primary" (click)="openAddApi()">+ Add API</button>
+    </div>
+  </header>
+
+  @if (apis().length === 0) {
+    <div class="empty">
+      <h2>No APIs in this project yet</h2>
+      <p>Add an API, then assess it to see the risk it carries.</p>
+      <button type="button" class="btn btn-primary" (click)="openAddApi()">+ Add API</button>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>API</th>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Risk exposure</th>
+            <th>Measures in place</th>
+            <th>Level</th>
+            <th><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (api of apis(); track api._id) {
+            <tr>
+              <td>
+                <div class="api-name">{{ api.name }}</div>
+                @if (api.description) {
+                  <div class="cell-sub">{{ api.description }}</div>
+                }
+              </td>
+              <td><span [class]="'method method-' + api.method.toLowerCase()">{{ api.method }}</span></td>
+              <td><code class="path">{{ api.path }}</code></td>
+              <td>
+                @if (api.riskLevel === 'NOT_ASSESSED') {
+                  <span class="na">Not assessed</span>
+                } @else {
+                  <div class="score-cell">
+                    <strong>{{ api.riskPercent | number:'1.0-1' }}%</strong>
+                    <div class="bar"><span [class]="barClass(api.riskLevel)" [style.width.%]="api.riskPercent"></span></div>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (api.riskLevel === 'NOT_ASSESSED') {
+                  <span class="na">—</span>
+                } @else {
+                  {{ inPlace(api) }} / {{ applicable(api) }}
+                }
+              </td>
+              <td><app-risk-badge [level]="api.riskLevel" /></td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="openEvaluate(api)">Assess</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="openEditApi(api)">Edit</button>
+                  <button type="button" class="btn btn-ghost-danger btn-sm" (click)="askDelete(api)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (apiFormOpen()) {
+    <app-api-form-modal [projectId]="p._id" [api]="editingApi()" (saved)="onApiSaved($event)" (closed)="closeApiForm()" />
+  }
+
+  @if (evaluating(); as a) {
+    <app-api-evaluation-modal [api]="a" (apiChanged)="onApiChanged($event)" (saved)="onEvaluationSaved($event)" (closed)="evaluating.set(null)" />
+  }
+
+  @if (projectFormOpen()) {
+    <app-project-form-modal [project]="p" (saved)="onProjectSaved($event)" (closed)="projectFormOpen.set(false)" />
+  }
+
+  @if (deleting(); as d) {
+    <app-confirm-modal
+      title="Delete API"
+      [message]="'Delete ' + d.name + ' (' + d.method + ' ' + d.path + ')? This cannot be undone.'"
+      confirmLabel="Delete API"
+      [busy]="deleteBusy()"
+      [error]="deleteError()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()" />
+  }
+} @else {
+  <a routerLink="/projects" class="back-link">← All projects</a>
+  <div class="empty">
+    <h2>Could not load this project</h2>
+    <p>Check that the server is running, then try again.</p>
+    <button type="button" class="btn btn-primary" (click)="retry()" [disabled]="retrying()">Try again</button>
+  </div>
+}

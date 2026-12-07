@@ -1,0 +1,53 @@
+<app-modal [title]="isEdit() ? 'Edit project' : 'New project'" (closed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <div class="alert alert-error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="field">
+      <label for="pf-title">Title</label>
+      <input id="pf-title" type="text" formControlName="title" placeholder="e.g. Payments service"
+             [class.invalid]="showError('title')" />
+      @if (showError('title')) {
+        <p class="field-error">
+          @if (form.controls.title.hasError('required')) { Title is required. }
+          @else { At most 100 characters. }
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="pf-description">Description <span class="optional">(optional)</span></label>
+      <textarea id="pf-description" formControlName="description" rows="3"
+                [class.invalid]="showError('description')"></textarea>
+      @if (showError('description')) {
+        <p class="field-error">At most 500 characters.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="pf-url">Base URL <span class="optional">(optional)</span></label>
+      <input id="pf-url" type="text" formControlName="baseUrl" placeholder="https://api.example.com"
+             [class.invalid]="showError('baseUrl')" />
+      @if (showError('baseUrl')) {
+        <p class="field-error">Must start with http:// or https://</p>
+      }
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="usesHttps" />
+      <span>
+        <strong>This project uses HTTPS</strong>
+        <small>Used for the HTTPS check on every API in the project.</small>
+      </span>
+    </label>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()" [disabled]="submitting()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner" aria-hidden="true"></span> }
+        {{ isEdit() ? 'Save changes' : 'Create project' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

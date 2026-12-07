@@ -1,0 +1,74 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">OVERVIEW</p>
+    <h1>Security statistics</h1>
+    <p class="subtitle">A snapshot of your projects and registered API endpoints.</p>
+  </div>
+  <button class="btn btn-ghost" type="button" (click)="load()" [disabled]="loading()">↻ Refresh</button>
+</section>
+
+@if (loading()) {
+  <div class="state-card"><span class="spinner dark"></span><p>Loading statistics…</p></div>
+} @else if (error()) {
+  <div class="alert alert-error" role="alert">{{ error() }}</div>
+  <button class="btn btn-ghost" type="button" (click)="load()">Try again</button>
+} @else if (stats(); as s) {
+  <div class="metric-grid">
+    <article class="metric-card">
+      <span class="metric-icon blue">▦</span>
+      <span class="metric-label">Total projects</span>
+      <strong>{{ s.totalProjects }}</strong>
+      <a routerLink="/projects">View projects →</a>
+    </article>
+    <article class="metric-card">
+      <span class="metric-icon purple">⌁</span>
+      <span class="metric-label">Total API endpoints</span>
+      <strong>{{ s.totalApis }}</strong>
+      <a routerLink="/projects">Manage endpoints →</a>
+    </article>
+    <article class="metric-card">
+      <span class="metric-icon green">✓</span>
+      <span class="metric-label">Low-risk endpoints</span>
+      <strong>{{ s.apis.low }}</strong>
+      <span class="metric-foot">Across all projects</span>
+    </article>
+    <article class="metric-card">
+      <span class="metric-icon red">!</span>
+      <span class="metric-label">Critical-risk endpoints</span>
+      <strong>{{ s.apis.critical }}</strong>
+      <span class="metric-foot">Require attention</span>
+    </article>
+  </div>
+
+  <div class="risk-grid">
+    <section class="risk-panel">
+      <div class="panel-heading"><div><h2>Project risk distribution</h2><p>{{ total(s.projects) }} projects classified</p></div></div>
+      <div class="distribution">
+        <div class="bar"><span class="critical" [style.width.%]="percent(s.projects.critical, s.projects)"></span><span class="medium" [style.width.%]="percent(s.projects.medium, s.projects)"></span><span class="low" [style.width.%]="percent(s.projects.low, s.projects)"></span><span class="not-assessed" [style.width.%]="percent(s.projects.notAssessed, s.projects)"></span></div>
+        <div class="legend">
+          <div><i class="dot critical"></i><span>Critical</span><b>{{ s.projects.critical }}</b></div>
+          <div><i class="dot medium"></i><span>Medium</span><b>{{ s.projects.medium }}</b></div>
+          <div><i class="dot low"></i><span>Low</span><b>{{ s.projects.low }}</b></div>
+          <div><i class="dot not-assessed"></i><span>Not assessed</span><b>{{ s.projects.notAssessed }}</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="risk-panel">
+      <div class="panel-heading"><div><h2>API endpoint risk distribution</h2><p>{{ total(s.apis) }} endpoints classified</p></div></div>
+      <div class="distribution">
+        <div class="bar"><span class="critical" [style.width.%]="percent(s.apis.critical, s.apis)"></span><span class="medium" [style.width.%]="percent(s.apis.medium, s.apis)"></span><span class="low" [style.width.%]="percent(s.apis.low, s.apis)"></span><span class="not-assessed" [style.width.%]="percent(s.apis.notAssessed, s.apis)"></span></div>
+        <div class="legend">
+          <div><i class="dot critical"></i><span>Critical</span><b>{{ s.apis.critical }}</b></div>
+          <div><i class="dot medium"></i><span>Medium</span><b>{{ s.apis.medium }}</b></div>
+          <div><i class="dot low"></i><span>Low</span><b>{{ s.apis.low }}</b></div>
+          <div><i class="dot not-assessed"></i><span>Not assessed</span><b>{{ s.apis.notAssessed }}</b></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  @if (s.totalProjects === 0) {
+    <section class="empty-note"><h2>Start with a project</h2><p>Your statistics will appear here after you register a project and its API endpoints.</p><a class="btn btn-primary" routerLink="/projects/new">Create project</a></section>
+  }
+}
